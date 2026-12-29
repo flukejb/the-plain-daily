@@ -1,0 +1,9 @@
+[Unit]
+Description=The Plain Daily: collect feeds every two hours
+
+[Timer]
+OnCalendar=*-*-* 00/2:10:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,401 @@
+{
+ "checked": "2026-12-28",
+ "sources": [
+  {
+   "id": "npr",
+   "name": "NPR",
+   "lean": "lean-left",
+   "rating_url": "https://www.allsides.com/news-source/npr-media-bias",
+   "feeds": [
+    {
+     "url": "https://feeds.npr.org/1004/rss.xml",
+     "category": "world",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1003/rss.xml",
+     "category": "us",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1014/rss.xml",
+     "category": "politics",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1006/rss.xml",
+     "category": "business",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1019/rss.xml",
+     "category": "technology",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1007/rss.xml",
+     "category": "science",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1128/rss.xml",
+     "category": "health",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1055/rss.xml",
+     "category": "sports",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.npr.org/1008/rss.xml",
+     "category": "entertainment",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "pbs-newshour",
+   "name": "PBS News Hour",
+   "lean": "lean-left",
+   "rating_url": "https://www.allsides.com/news-source/pbs-newshour-media-bias",
+   "note": "Feed contained the HTML entity &ntilde; when checked. Use a lenient parser.",
+   "feeds": [
+    {
+     "url": "https://www.pbs.org/newshour/feeds/rss/headlines",
+     "category": "us",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "upi",
+   "name": "United Press International",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/united-press-international-media-bias",
+   "feeds": [
+    {
+     "url": "https://rss.upi.com/news/tn_int.rss",
+     "category": "world",
+     "verified": true
+    },
+    {
+     "url": "https://rss.upi.com/news/tn_us.rss",
+     "category": "us",
+     "verified": true
+    },
+    {
+     "url": "https://rss.upi.com/news/sports_news.rss",
+     "category": "sports",
+     "verified": true
+    },
+    {
+     "url": "https://rss.upi.com/news/entertainment_news.rss",
+     "category": "entertainment",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "the-hill",
+   "name": "The Hill",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/hill-media-bias",
+   "feeds": [
+    {
+     "url": "https://thehill.com/homenews/feed/",
+     "category": "politics",
+     "verified": true
+    },
+    {
+     "url": "https://thehill.com/policy/technology/feed/",
+     "category": "technology",
+     "verified": true
+    },
+    {
+     "url": "https://thehill.com/policy/healthcare/feed/",
+     "category": "health",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "csmonitor",
+   "name": "The Christian Science Monitor",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/christian-science-monitor-media-bias",
+   "feeds": [
+    {
+     "url": "https://rss.csmonitor.com/feeds/all",
+     "category": "world",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "newsnation",
+   "name": "NewsNation",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/blog/announcing-version-12-allsides-media-bias-chart-see-whats-changed",
+   "feeds": [
+    {
+     "url": "https://www.newsnationnow.com/us-news/feed/",
+     "category": "us",
+     "verified": true
+    },
+    {
+     "url": "https://www.newsnationnow.com/politics/feed/",
+     "category": "politics",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "wsj",
+   "name": "The Wall Street Journal (news)",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/wall-street-journal-news-media-bias",
+   "exclude_url_contains": [
+    "/opinion/"
+   ],
+   "headline_only": true,
+   "note": "Feeds can carry opinion items: filter them. Paywalled, and Dow Jones disallows unlisted bots, so show the feed headline and link only and never fetch the article.",
+   "feeds": [
+    {
+     "url": "https://feeds.content.dowjones.io/public/rss/RSSWorldNews",
+     "category": "world",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.content.dowjones.io/public/rss/RSSUSnews",
+     "category": "us",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.content.dowjones.io/public/rss/socialpoliticsfeed",
+     "category": "politics",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.content.dowjones.io/public/rss/WSJcomUSBusiness",
+     "category": "business",
+     "verified": true
+    },
+    {
+     "url": "https://feeds.content.dowjones.io/public/rss/RSSWSJD",
+     "category": "technology",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "washington-examiner",
+   "name": "Washington Examiner (news)",
+   "lean": "lean-right",
+   "rating_url": "https://www.allsides.com/media-bias/media-bias-ratings",
+   "note": "Use only this news section. The main /feed carries opinion.",
+   "feeds": [
+    {
+     "url": "https://www.washingtonexaminer.com/section/news/feed",
+     "category": "politics",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "bbc",
+   "name": "BBC News",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/bbc-news-media-bias",
+   "feeds": [
+    {
+     "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+     "category": "world",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "espn",
+   "name": "ESPN",
+   "lean": "unrated",
+   "rating_url": "",
+   "feeds": [
+    {
+     "url": "https://www.espn.com/espn/rss/news",
+     "category": "sports",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "kff-health-news",
+   "name": "KFF Health News",
+   "lean": "unrated",
+   "rating_url": "",
+   "feeds": [
+    {
+     "url": "https://kffhealthnews.org/feed/",
+     "category": "health",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "wpr",
+   "name": "Wisconsin Public Radio",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/wisconsin-public-radio-media-bias",
+   "feeds": [
+    {
+     "url": "https://www.wpr.org/feed",
+     "category": "local",
+     "state": "WI",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "tmj4",
+   "name": "TMJ4 Milwaukee",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/wtmj-4-milwaukee-media-bias",
+   "feeds": [
+    {
+     "url": "https://www.tmj4.com/news/local-news.rss",
+     "category": "local",
+     "state": "WI",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "wisn",
+   "name": "WISN 12 Milwaukee",
+   "lean": "unrated",
+   "rating_url": "https://mediabiasfactcheck.com/wisn-milwaukee-news-bias/",
+   "feeds": [
+    {
+     "url": "https://www.wisn.com/topstories-rss",
+     "category": "local",
+     "state": "WI",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "wmtv",
+   "name": "WMTV 15 Madison",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/nbc-15-wmtv-media-bias",
+   "feeds": [
+    {
+     "url": "https://www.wmtv15news.com/arc/outboundfeeds/rss/?outputType=xml",
+     "category": "local",
+     "state": "WI",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "wbay",
+   "name": "WBAY Green Bay",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/wbay-2-media-bias",
+   "feeds": [
+    {
+     "url": "https://www.wbay.com/arc/outboundfeeds/rss/?outputType=xml",
+     "category": "local",
+     "state": "WI",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "white-house",
+   "name": "White House presidential actions",
+   "lean": "unrated",
+   "rating_url": "",
+   "kind": "primary",
+   "feeds": [
+    {
+     "url": "https://www.whitehouse.gov/presidential-actions/feed/",
+     "category": "politics",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "justice-dept",
+   "name": "US Department of Justice",
+   "lean": "unrated",
+   "rating_url": "",
+   "kind": "primary",
+   "feeds": [
+    {
+     "url": "https://www.justice.gov/news/rss?type=press_release",
+     "category": "us",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "federal-reserve",
+   "name": "Federal Reserve",
+   "lean": "unrated",
+   "rating_url": "",
+   "kind": "primary",
+   "feeds": [
+    {
+     "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+     "category": "business",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "bls",
+   "name": "Bureau of Labor Statistics",
+   "lean": "unrated",
+   "rating_url": "",
+   "kind": "primary",
+   "feeds": [
+    {
+     "url": "https://www.bls.gov/feed/bls_latest.rss",
+     "category": "business",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "nasa",
+   "name": "NASA",
+   "lean": "unrated",
+   "rating_url": "",
+   "kind": "primary",
+   "feeds": [
+    {
+     "url": "https://www.nasa.gov/news-release/feed/",
+     "category": "science",
+     "verified": true
+    }
+   ]
+  },
+  {
+   "id": "wispolitics",
+   "name": "WisPolitics",
+   "lean": "center",
+   "rating_url": "https://www.allsides.com/news-source/wis-politics-media-bias",
+   "kind": "statements",
+   "note": "Mostly press releases from both parties. Always show as 'X said', never as reported fact. Returned HTTP 403 to the app on 2026-12-28.",
+   "feeds": [
+    {
+     "url": "https://www.wispolitics.com/feed/",
+     "category": "local",
+     "state": "WI",
+     "verified": false
+    }
+   ]
+  }
+ ]
+}

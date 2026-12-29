@@ -1,0 +1,12 @@
+[Unit]
+Description=The Plain Daily news site
+
+[Service]
+WorkingDirectory=%h/apps/the-plain-daily
+ExecStart=/usr/bin/env python3 -m plaindaily serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,18 @@
+{
+  "site_name": "The Plain Daily",
+  "timezone": "America/Chicago",
+  "listen_host": "0.0.0.0",
+  "listen_port": 8085,
+  "allowed_networks": ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "::1/128", "fc00::/7", "fe80::/10"],
+  "default_state": "WI",
+  "window_hours": 24,
+  "slow_section_hours": 96,
+  "max_stories": 90,
+  "max_per_category": 12,
+  "max_local": 20,
+  "group_similarity": 0.34,
+  "summarizer": "command",
+  "summary_command": "~/.config/the-plain-daily/summarizer",
+  "stories_per_call": 8,
+  "call_timeout_seconds": 300
+}

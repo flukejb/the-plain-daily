@@ -1,0 +1,9 @@
+[Unit]
+Description=The Plain Daily: collect feeds
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/apps/the-plain-daily
+ExecStart=/usr/bin/env python3 -m plaindaily collect
+TimeoutStartSec=10min
+NoNewPrivileges=yes

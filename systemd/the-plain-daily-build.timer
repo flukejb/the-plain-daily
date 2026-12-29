@@ -1,0 +1,9 @@
+[Unit]
+Description=The Plain Daily: morning edition
+
+[Timer]
+OnCalendar=*-*-* 05:30:00 America/Chicago
+Persistent=true
+
+[Install]
+WantedBy=timers.target

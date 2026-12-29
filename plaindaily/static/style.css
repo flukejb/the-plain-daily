@@ -1,0 +1,77 @@
+@font-face{font-family:"Public Sans";src:url(public-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* Green, because red and blue already mean something in the news. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111816);--soft:light-dark(#eef3f1,#1a2421);--ink:light-dark(#16201e,#e6eeeb);--dim:light-dark(#56635f,#9aaaa5);--line:light-dark(#d3ddd9,#2c3a36);--key:light-dark(#14534a,#8fd3c1);--key-ink:light-dark(#fff,#0d211d);--warn:light-dark(#7a4b00,#f0bf6a)}
+[data-theme=light]{color-scheme:light}[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 "Public Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:3px solid var(--key);outline-offset:2px;border-radius:2px}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.top,nav>div,main,footer{max-width:76rem;margin:0 auto;padding-inline:clamp(1rem,4vw,2.5rem)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.5rem;padding-block:1.4rem 1rem}
+.brand{font-size:1.75rem;font-weight:800;letter-spacing:-.035em;color:var(--key)}
+.brand:hover{text-decoration:none}
+.top p{color:var(--dim);font-size:.9rem}
+.controls{margin-left:auto;display:flex;flex-wrap:wrap;gap:.35rem 1.5rem}
+.window{display:flex;align-items:center;gap:.25rem;font-size:.9rem}
+.window span{color:var(--dim);margin-right:.35rem}
+.window a{padding:.4rem .75rem;border-radius:6px}
+.window a[aria-current=true]{background:var(--key);color:var(--key-ink);font-weight:600}
+nav{position:sticky;top:0;z-index:1;background:var(--bg);border-block:1px solid var(--line)}
+nav>div{display:flex;gap:1.4rem;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:.8rem 0 .65rem;font-size:.95rem;font-weight:500;border-bottom:3px solid transparent}
+nav a:hover{text-decoration:none;border-color:var(--line)}
+nav a[aria-current]{font-weight:700;color:var(--key);border-color:var(--key)}
+main{padding-block:2.25rem 3.5rem;min-height:60vh}
+.meta{color:var(--dim);font-size:.84rem;line-height:1.4;margin-top:.45rem}
+.meta span{margin-left:.7rem;white-space:nowrap}
+.raw{color:var(--warn);font-size:.84rem;margin-top:.3rem}
+/* Ledger: who on the left, what on the right */
+.ledger{margin-top:1rem;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(7rem,11rem) 1fr;gap:.2rem 1.25rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600;font-size:.92rem;line-height:1.45;color:var(--key);overflow-wrap:anywhere}
+dt i{font-weight:400;font-style:normal;color:var(--dim)}
+dd{max-width:62ch}
+.more{display:inline-block;margin-top:.6rem;font-size:.9rem;font-weight:600;color:var(--key)}
+.lead{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(2rem,5vw,4rem);padding-bottom:2.5rem}
+.lead h2{font-size:clamp(1.75rem,3.6vw,2.6rem);line-height:1.1;letter-spacing:-.03em}
+.lead h2+.ledger{margin-top:1.4rem}
+.briefs li{padding:.85rem 0;border-bottom:1px solid var(--line)}
+.briefs li:first-child{padding-top:0}.briefs li:last-child{border:0}
+.briefs li>a{font-weight:600;line-height:1.35;display:block;text-wrap:pretty}
+.sections{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:2.5rem clamp(1.5rem,4vw,3rem)}
+.sections h2{font-size:1.2rem;padding:.6rem 0 .5rem;border-top:3px solid var(--key);margin-bottom:.6rem}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;margin-bottom:1.75rem}
+.head h1{font-size:clamp(2rem,4vw,2.75rem);letter-spacing:-.03em}.head p{color:var(--dim)}
+.picker{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-size:.92rem}
+.picker select,.picker button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--dim);border-radius:6px;padding:.45rem .7rem}
+.picker button{background:var(--key);border-color:var(--key);color:var(--key-ink);font-weight:600;cursor:pointer}
+.list{max-width:56rem}
+.story h3{font-size:1.35rem}
+.list .story+.story{margin-top:2.75rem}
+.single{max-width:52rem}
+.single h1{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.12;letter-spacing:-.03em}
+.crumbs{font-size:.92rem;font-weight:600;color:var(--key);margin-bottom:.6rem}.crumbs a+a{margin-left:1rem}
+.single .ledger{margin-top:1.75rem}.single .row{padding:1rem 0}.single dd{font-size:1.08rem}
+.single h2{font-size:1.25rem;margin:2.75rem 0 .9rem}
+.wording{background:var(--soft);border-radius:10px;padding:.4rem 1.25rem}
+.wording li{padding:.9rem 0}.wording li+li{border-top:1px solid var(--line)}
+.wording a{font-weight:500;text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:.2em;text-decoration-thickness:1px}
+.outlet{font-size:.9rem;font-weight:700}.outlet span{font-weight:400;color:var(--dim);margin-left:.6rem}
+.empty,.notice,.intro{max-width:44rem}.intro{color:var(--dim);margin-bottom:2rem}
+.empty a{color:var(--key);text-decoration:underline}
+.notice{background:var(--soft);color:var(--warn);padding:.8rem 1rem;border-radius:8px;margin-bottom:1.75rem}
+.sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));gap:2rem 3rem}
+.sources h2{font-size:1.1rem}.lean{color:var(--dim);font-size:.92rem}.lean a{text-decoration:underline}
+.sources li{font-size:.9rem;padding:.45rem 0;border-bottom:1px solid var(--line)}
+.sources b{margin-right:.4rem}.sources code{display:block;color:var(--dim);font-size:.78rem;overflow-wrap:anywhere}
+.bad{color:var(--warn)}
+footer{border-top:1px solid var(--line);padding-block:1.5rem 3rem;color:var(--dim);font-size:.88rem}
+footer p{max-width:46rem}footer p+p{margin-top:.5rem}footer a{color:var(--key);font-weight:600}
+@media(max-width:52rem){.lead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:34rem){.controls{margin-left:0}.top{padding-block:1rem .8rem}main{padding-top:1.5rem}
+.row{grid-template-columns:1fr}.picker{margin-left:0;width:100%}}
+.older{font-size:1.2rem;margin:3rem 0 1.5rem;padding-top:.7rem;border-top:3px solid var(--key);max-width:56rem}
