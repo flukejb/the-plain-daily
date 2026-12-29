@@ -9,28 +9,12 @@ what was said or done and by whom. Every story links to the original articles an
 
 ## How it works
 
-```mermaid
-flowchart TD
-    outlets["Outlets' public feeds"]
-
-    subgraph box["Your Linux box"]
-        collect["<b>1. Collect</b><br>Every 2 hours. Opinion pieces are dropped."]
-        group["<b>2. Group</b><br>5:30 AM. Coverage of the same event is put together."]
-        write["<b>3. Write</b><br>Each story becomes a list of who said or did what."]
-        check["<b>4. Check</b><br>Quotes and numbers must be in the source. No loaded words."]
-        edition[("Morning edition")]
-        web["<b>5. Show</b><br>Web page on port 8085, home network only."]
-    end
-
-    ai["AI summarizer<br>Your program and sign-in"]
-    you["Your browser"]
-
-    outlets --> collect --> group --> write --> check
-    check -->|"Passed"| edition --> web --> you
-    check -->|"Failed: one retry,<br>then left out"| write
-    ai <-.->|"Headlines"| group
-    ai <-.->|"Feed text"| write
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.png">
+    <img src="docs/how-it-works-light.png" width="560" alt="The outlets' public feeds go to your Linux box. Collect reads them every 2 hours and drops opinion pieces. At 5:30 AM, Group puts coverage of the same event together and Write lists who said or did what, both using the AI summarizer. Check makes sure quotes and numbers are in the source and no loaded words are used: a statement that fails is retried once, then dropped. Show serves the page to your browser on the home network.">
+  </picture>
+</p>
 
 Every story links to the original articles. If the summarizer is unavailable, a story shows the outlet's own headline, marked as not rewritten.
 
