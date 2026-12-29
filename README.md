@@ -11,8 +11,8 @@ what was said or done and by whom. Every story links to the original articles an
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/how-it-works-dark.png">
-    <img src="docs/how-it-works-light.png" width="560" alt="The outlets' public feeds go to your Linux box. Collect reads them every 2 hours and drops opinion pieces. At 5:30 AM, Group puts coverage of the same event together and Write lists who said or did what, both using the AI summarizer. Check makes sure quotes and numbers are in the source and no loaded words are used: a statement that fails is retried once, then dropped. Show serves the page to your browser on the home network.">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/workflow-dark.png">
+    <img src="docs/workflow-light.png" width="560" alt="The outlets' public feeds go to your Linux box. Collect reads them every 2 hours and drops opinion pieces. At 5:30 AM, Group puts coverage of the same event together and Write lists who said or did what, both using the AI summarizer. Check makes sure quotes and numbers are in the source and no loaded words are used: a statement that fails is retried once, then dropped. Show serves the page to your browser on the home network.">
   </picture>
 </p>
 
