@@ -22,7 +22,7 @@ def main():
         print(f"Settings OK: {len(cfg['sources'])} sources, {sum(len(s['feeds']) for s in cfg['sources'])} feeds")
         if cfg["summarizer"] == "none":
             return 0
-        test = {"test": [{"id": "a1", "source_name": "Test", "title": "City council votes 5-2 to repair bridge",
+        test = {"test": [{"id": "a1", "source": "test", "source_name": "Test", "title": "City council votes 5-2 to repair bridge",
                           "text": "The city council voted 5-2 on Monday to repair the Main Street bridge."}]}
         try:
             entry = next(summarize.summarize(cfg, test))["test"]
@@ -41,4 +41,5 @@ def main():
     return 0 if edition.build(cfg, db) else 1
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
+from plaindaily import __main__ as cli
 from plaindaily import checks, config, edition, feeds, group, store, summarize, web
 
 RSS = b"""<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
@@ -125,6 +126,18 @@ class Summaries(unittest.TestCase):
             prog.unlink()
             with self.assertRaisesRegex(summarize.SummarizerError, "cannot run"):
                 summarize.command(cfg, "s", "u", {})
+
+    def test_check_command_reaches_the_summarizer(self):
+        reply = {"entries": [entry("test", facts=[])]}
+        with tempfile.TemporaryDirectory() as d:
+            prog = Path(d) / "s"
+            prog.write_text(f"#!/bin/sh\ncat >/dev/null\ncat <<'END'\n{json.dumps(reply)}\nEND\n")
+            prog.chmod(0o755)
+            cfg = {**config.load(), "summary_command": str(prog)}
+            with mock.patch.object(config, "load", return_value=cfg), mock.patch("sys.argv", ["plaindaily", "check"]), \
+                    mock.patch("builtins.print") as out:
+                self.assertEqual(cli.main(), 0)
+        self.assertIn("Summaries OK", out.call_args.args[0])
 
     def test_merge_ignores_bad_ids(self):
         fake = lambda *a: {"same_event": [["0", "2", "99", "x"], ["2", "1"]]}
