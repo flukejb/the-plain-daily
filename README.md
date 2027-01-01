@@ -141,6 +141,13 @@ A mistake in the file is reported and nothing is changed. Opinion pieces are dro
 These checks do not prove that a paraphrase is right. The original links are there for that. Only feed text is used, and
 article pages are never downloaded, so a story can be no more detailed than its feeds.
 
+## Photos
+
+Each story can show one photo, taken from the feeds of the outlets that covered it and credited to that outlet. No stock or
+generated pictures are added. The app saves a copy in `data/images` while it builds the edition, so your browser only ever
+contacts this site, and deletes it when no saved edition uses it. Some outlets put no photos in their feeds or refuse to
+serve them to apps, so some stories have none. To turn photos off, set `"images": false` in `config/config.json`.
+
 ## The summarizer
 
 `summary_command` in `config/config.json` names a program. For each request the app runs it once:

@@ -11,6 +11,7 @@
   "max_per_category": 12,
   "max_local": 20,
   "group_similarity": 0.34,
+  "images": true,
   "summarizer": "command",
   "summary_command": "~/.config/the-plain-daily/summarizer",
   "stories_per_call": 8,

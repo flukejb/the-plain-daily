@@ -1,5 +1,6 @@
 """Fetch the feeds, drop opinion pieces, keep the rest."""
 import hashlib
+import json
 import re
 import time
 import urllib.error
@@ -96,6 +97,51 @@ def _tidy(data):
     return re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", re.sub(rb"&([A-Za-z][A-Za-z0-9]*);", known, data)).lstrip()
 
 
+class _Pictures(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "img":
+            a = dict(attrs)
+            self.found.append((a.get("src") or "", a.get("width"), a.get("alt") or ""))
+
+
+CREDIT = re.compile(r"\s*\(Image credit: ([^()]{1,120})\)")
+STOCK = re.compile(r"\b(adobe stock|istock|shutterstock)|\bstock (photo|image|graphic)", re.I)
+
+
+def pictures(node, html):
+    """Photos the feed offers for one item, best first: media tags, then enclosures, then pictures in the text."""
+    raw, credit, caption = [], "", ""
+    for n in node.iter():
+        if not isinstance(n.tag, str):
+            continue
+        media, name = "search.yahoo.com/mrss" in n.tag, _local(n.tag)
+        kind = n.get("type", "") or ("image/" if n.get("medium") == "image" else "")
+        if media and name == "credit" and n.get("role") != "author":
+            credit = credit or plain(n.text)
+        elif media and name == "description":
+            caption = caption or plain(n.text)
+        elif (media and name == "content" and kind.startswith("image/")) or (media and name == "thumbnail") or \
+                (name == "enclosure" and kind.startswith("image/")):
+            raw.append((n.get("url") or "", n.get("width"), ""))
+    p = _Pictures()
+    p.feed(html)
+    found = CREDIT.search(plain(html)) if not credit else None
+    credit = credit or (found.group(1) if found else "")
+    out, seen = [], set()
+    for url, width, alt in raw + p.found:
+        url = url.strip()
+        if url.startswith("https://") and url not in seen and "pixel" not in url and "/tracking/" not in url:
+            seen.add(url)
+            width = int(width) if str(width or "").isdigit() else 0
+            if (width == 0 or width >= 200) and not STOCK.search(f"{alt} {caption} {credit}"):
+                out.append({"url": url, "width": width, "alt": (plain(alt) or caption)[:300], "credit": credit[:120]})
+    return out[:4]
+
+
 def parse(data, exclude=()):
     """Return (items, opinion_count). Handles RSS 2.0, RSS 1.0 and Atom."""
     root = ElementTree.fromstring(_tidy(data))
@@ -121,7 +167,8 @@ def parse(data, exclude=()):
             continue
         text = max((plain(got.get(k)) for k in ("encoded", "content", "description", "summary")), key=len)
         when = next((d for d in (parse_date(got.get(k)) for k in ("pubdate", "published", "date", "updated")) if d), None)
-        items.append({"title": title, "url": url, "text": text[:MAX_TEXT], "published": when})
+        items.append({"title": title, "url": url, "text": CREDIT.sub("", text)[:MAX_TEXT], "published": when,
+                      "images": pictures(node, " ".join(got.get(k, "") for k in ("encoded", "content", "description", "summary")))})
     return items, opinion
 
 
@@ -156,11 +203,12 @@ def collect(cfg, db):
                     aid = hashlib.sha256(a["url"].encode()).hexdigest()[:16]
                     when = min(a["published"] or now, now)
                     db.execute(
-                        """INSERT INTO articles VALUES(?,?,?,?,?,?,?,?,?)
-                           ON CONFLICT(id) DO UPDATE SET title=excluded.title, text=excluded.text,
+                        """INSERT INTO articles(id, source, url, title, text, published, seen, category, state, images)
+                           VALUES(?,?,?,?,?,?,?,?,?,?)
+                           ON CONFLICT(id) DO UPDATE SET title=excluded.title, text=excluded.text, images=excluded.images,
                            state=COALESCE(articles.state, excluded.state)""",
                         (aid, source["id"], a["url"], a["title"], a["text"], when, now,
-                         feed["category"], feed.get("state")))
+                         feed["category"], feed.get("state"), json.dumps(a["images"])))
                 db.execute(
                     """INSERT INTO feeds VALUES(?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET source=excluded.source,
                        checked=excluded.checked, last_ok=COALESCE(excluded.last_ok, feeds.last_ok),

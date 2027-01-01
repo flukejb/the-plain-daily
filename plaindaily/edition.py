@@ -3,8 +3,9 @@ import hashlib
 import json
 import time
 
+from . import images
 from .group import group
-from .store import save_edition
+from .store import all_editions, save_edition
 from .summarize import PROMPT_VERSION, SummarizerError, merge, summarize
 
 
@@ -78,7 +79,9 @@ def build(cfg, db, log=print):
         if r["source"] in sources and same not in titles:
             titles.add(same)
             s = sources[r["source"]]
-            arts.append({**dict(r), "source_name": s["name"], "headline_only": bool(s.get("headline_only")),
+            arts.append({**dict(r), "source_name": s["name"],
+                         "images": [] if s.get("headline_only") else json.loads(r["images"] or "[]"),
+                         "headline_only": bool(s.get("headline_only")),
                          "own_statement": s.get("kind") in ("primary", "statements")})
     # A headline-only outlet is linked when others cover the event. Alone, its headline could not be made neutral.
     groups, ok = group(arts, cfg["group_similarity"]), True
@@ -112,7 +115,12 @@ def build(cfg, db, log=print):
     stories = [_story(k, g, entries.get(k)) for k, g in chosen.items()
                if not (k in entries and (entries[k]["skip"] or len(entries[k]["not_same_event"]) == len(g)))]
     stories.sort(key=lambda s: (-s["outlets"], -s["published"]))
+    for s in stories:
+        s["image"] = None
+    if cfg["images"]:
+        log(f"photos for {images.add(cfg, stories, {a['id']: a for a in arts})} of {len(stories)} stories")
     if stories:
         save_edition(db, stories, now)
+        images.prune(cfg, all_editions(db))
     log(f"edition saved: {len(stories)} stories, {sum(s['rewritten'] for s in stories)} rewritten")
     return ok and bool(stories)

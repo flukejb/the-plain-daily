@@ -1,5 +1,7 @@
 import copy
 import json
+import sqlite3
+import struct
 import tempfile
 import threading
 import time
@@ -10,7 +12,7 @@ from pathlib import Path
 from unittest import mock
 
 from plaindaily import __main__ as cli
-from plaindaily import checks, config, edition, feeds, group, store, summarize, web
+from plaindaily import checks, config, edition, feeds, group, images, store, summarize, web
 
 RSS = b"""<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
 <item><title>Council votes 5-2 &amp; adjourns</title><link>https://x.test/a?utm_source=rss&amp;id=3#top</link>
@@ -56,6 +58,70 @@ class Feeds(unittest.TestCase):
     def test_news_slugs_are_kept(self):
         for path in ("/us/shopping-mall-fire", "/news/letters-found-in-attic", "/world/columns-of-tanks"):
             self.assertFalse(feeds.is_opinion("https://x.test" + path, "Title", []))
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + struct.pack(">II", 800, 450)
+
+
+class Images(unittest.TestCase):
+    def test_pictures_from_feed(self):
+        data = b"""<rss xmlns:media="http://search.yahoo.com/mrss/"><item><title>T</title><link>https://x.test/a</link>
+        <media:content url="https://x.test/big.jpg" medium="image" width="1024"/><media:credit role="author">Writer</media:credit>
+        <media:credit>Pat Lee/AP</media:credit><media:thumbnail url="https://x.test/t.jpg" width="90"/>
+        <media:content url="https://x.test/v.mp4" type="video/mp4"/><enclosure url="http://x.test/plain.jpg" type="image/jpeg"/>
+        <description>&lt;img src='undefined'&gt;&lt;img src='https://x.test/tracking/pixel.png'&gt;&lt;img src='https://x.test/i.jpg' alt='A road'&gt;</description>
+        </item></rss>"""
+        self.assertEqual(feeds.parse(data)[0][0]["images"], [
+            {"url": "https://x.test/big.jpg", "width": 1024, "alt": "", "credit": "Pat Lee/AP"},
+            {"url": "https://x.test/i.jpg", "width": 0, "alt": "A road", "credit": "Pat Lee/AP"}])
+
+    def test_image_credit_in_text_and_stock_pictures(self):
+        item = "<item><title>T</title><link>https://x.test/%s</link><description>&lt;img src='https://x.test/%s.jpg' alt='%s'&gt; Words. %s</description></item>"
+        data = ("<rss>" + item % ("a", "a", "A road", "(Image credit: Pat Lee/AP)") + item % ("b", "b", "police lights adobe stock", "") + "</rss>").encode()
+        a, b = feeds.parse(data)[0]
+        self.assertEqual((a["text"], a["images"][0]["credit"]), ("Words.", "Pat Lee/AP"))
+        self.assertEqual(b["images"], [])
+
+    def test_measure(self):
+        jpg = b"\xff\xd8\xff\xe0\0\x04ab\xff\xc2\0\x11\x08" + struct.pack(">HH", 450, 800) + b"\0" * 9
+        vp8x = b"RIFF\0\0\0\0WEBPVP8X\x0a\0\0\0\0\0\0\0" + (799).to_bytes(3, "little") + (449).to_bytes(3, "little")
+        vp8 = b"RIFF\0\0\0\0WEBPVP8 \0\0\0\0\0\0\0\x9d\x01\x2a" + struct.pack("<HH", 800, 450)
+        vp8l = b"RIFF\0\0\0\0WEBPVP8L\0\0\0\0\x2f" + (799 | 449 << 14).to_bytes(4, "little")
+        for data, kind in ((PNG, "png"), (jpg, "jpg"), (vp8x, "webp"), (vp8, "webp"), (vp8l, "webp")):
+            self.assertEqual(images.measure(data), (kind, 800, 450))
+        for data in (b"<svg/>", b"", b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n"):
+            self.assertIsNone(images.measure(data))
+
+    def test_home_network_addresses_are_refused(self):
+        with mock.patch("urllib.request.getproxies", return_value={}):
+            for url in ("http://x.test/a.jpg", "https://127.0.0.1/a.jpg", "https://192.168.1.1/a.jpg", "https://[::1]/a.jpg"):
+                with self.assertRaises(OSError):
+                    images._check_address(url)
+
+    def test_same_picture_is_used_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            story = lambda i: {"facts": [], "articles": [{"id": i, "source": "npr"}]}
+            arts = {i: {"images": [{"url": u, "width": 0, "alt": "", "credit": ""}]} for i, u in (("a", "u1"), ("b", "u1"), ("c", "bad"))}
+            stories = [story("a"), story("b"), story("c")]
+            def fake(url, folder):
+                if url == "bad":
+                    raise ValueError("broken")
+                return "0" * 16 + ".png", 800, 450
+            with mock.patch.object(images, "download", fake):
+                self.assertEqual(images.add({"data_dir": Path(d)}, stories, arts), 1)
+            self.assertEqual([bool(s["image"]) for s in stories], [True, False, False])
+
+    def test_database_from_earlier_version_is_upgraded(self):
+        with tempfile.TemporaryDirectory() as d:
+            old = sqlite3.connect(Path(d) / "news.db")
+            old.execute("CREATE TABLE articles(id TEXT PRIMARY KEY, source TEXT, url TEXT, title TEXT, text TEXT,"
+                        " published REAL, seen REAL, category TEXT, state TEXT)")
+            old.execute("INSERT INTO articles VALUES('a','npr','u','t','x',1,1,'us',NULL)")
+            old.commit()
+            old.close()
+            db = store.connect({"data_dir": Path(d)})
+            self.assertEqual(db.execute("SELECT images FROM articles").fetchone()[0], "[]")
+            db.close()
 
 
 class Grouping(unittest.TestCase):
@@ -157,7 +223,8 @@ class EndToEnd(unittest.TestCase):
 
     def add(self, a):
         with self.db:
-            self.db.execute("INSERT INTO articles VALUES(?,?,?,?,?,?,?,?,?)",
+            self.db.execute("INSERT INTO articles(id, source, url, title, text, published, seen, category, state)"
+                            " VALUES(?,?,?,?,?,?,?,?,?)",
                             (a["id"], a["source"], a["url"], a["title"], a["text"], a["published"], time.time(), a["category"], a["state"]))
 
     def test_falls_back_to_outlet_headlines_and_escapes(self):
@@ -217,7 +284,11 @@ class EndToEnd(unittest.TestCase):
             opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
             for path in ("/", "/world", "/local/WI", "/local?state=wi", "/sources", "/healthz", "/static/style.css"):
                 self.assertEqual(opener.open(base + path).status, 200, path)
-            for path in ("/nope", "/static/../config.py", "/local/ZZ"):
+            folder = self.cfg["data_dir"] / "images"
+            folder.mkdir()
+            (folder / ("a" * 16 + ".png")).write_bytes(PNG)
+            self.assertEqual(opener.open(f"{base}/img/{'a' * 16}.png").headers["Content-Type"], "image/png")
+            for path in ("/nope", "/img/../news.db", "/img/" + "b" * 16 + ".jpg", "/static/../config.py", "/local/ZZ"):
                 with self.assertRaises(urllib.error.HTTPError) as e:
                     opener.open(base + path)
                 self.assertEqual(e.exception.code, 404)

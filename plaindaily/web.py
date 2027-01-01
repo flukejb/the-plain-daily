@@ -63,15 +63,28 @@ class Site:
             rows.append(f'<div class="row {f["kind"]}"><dt>{label}</dt><dd>{esc(f["what"])}</dd></div>')
         return f'<dl class="ledger">{"".join(rows)}</dl>' if rows else ""
 
+    def photo(self, story, credit=False, big=False):
+        p = story.get("image")
+        if not p:
+            return ""
+        by = f"{p['credit']}, via {self.source_name(p['source'])}" if p["credit"] else self.source_name(p["source"])
+        img = (f'<img src="/img/{p["file"]}" width="{p["width"]}" height="{p["height"]}" alt="{esc(p["alt"])}"'
+               f'{"" if big else " loading=lazy"}>')
+        note = f"<figcaption>Photo: {esc(by)}</figcaption>" if credit else ""
+        return f'<figure class="photo{" tiny" if p["width"] < 600 else ""}">{img}{note}</figure>'
+
     def full(self, story, limit=3, tag="h3"):
         more = len(story["facts"]) - limit
         link = f'<a class="more" href="/story/{story["id"]}">{plural(more, "more statement")}</a>' if more > 0 else ""
-        return (f'<article class="story"><{tag}><a href="/story/{story["id"]}">{esc(story["headline"])}</a></{tag}>'
-                f'{self.raw_note(story)}{self.ledger(story, limit)}{link}{self.meta(story)}</article>')
+        lead, photo = tag == "h2", self.photo(story, credit=True, big=tag == "h2")
+        return (f'<article class="story{" pic" if photo and not lead else ""}">{"" if lead else photo}<div>'
+                f'<{tag}><a href="/story/{story["id"]}">{esc(story["headline"])}</a></{tag}>{photo if lead else ""}'
+                f'{self.raw_note(story)}{self.ledger(story, limit)}{link}{self.meta(story)}</div></article>')
 
     def brief(self, story):
-        return (f'<li><a href="/story/{story["id"]}">{esc(story["headline"])}</a>'
-                f'{self.raw_note(story)}{self.meta(story)}</li>')
+        photo = self.photo(story)
+        return (f'<li{" class=pic" if photo else ""}>{photo}<div><a href="/story/{story["id"]}">{esc(story["headline"])}</a>'
+                f'{self.raw_note(story)}{self.meta(story)}</div></li>')
 
     def page(self, title, body, current="", hours=None, built=None, path="/"):
         q = "?hours=12" if hours == 12 else ""
@@ -169,7 +182,7 @@ It can still make mistakes. Open the original articles to check.</p><p><a href="
         crumbs = f'<a href="/{topic}">{dict(CATEGORIES)[topic]}</a>'
         if s["state"] in self.states:
             crumbs += f' <a href="/local/{s["state"]}">{STATES[s["state"]]}</a>'
-        body = (f'<article class="single"><p class="crumbs">{crumbs}</p><h1>{esc(s["headline"])}</h1>{self.raw_note(s)}'
+        body = (f'<article class="single"><p class="crumbs">{crumbs}</p><h1>{esc(s["headline"])}</h1>{self.raw_note(s)}{self.photo(s, True, True)}'
                 f'{self.ledger(s)}<h2>How each outlet put it</h2><ul class="wording">{rows}</ul></article>')
         return self.page(s["headline"], body, topic, None, built)
 
@@ -222,6 +235,13 @@ def serve(cfg):
                 if name in FILES:
                     return self.reply(200, (STATIC / name).read_bytes(), FILES[name], [("Cache-Control", "max-age=3600")])
                 return self.reply(404, "Not found", "text/plain")
+            if re.fullmatch(r"/img/[0-9a-f]{16}\.(jpg|png|webp)", path):
+                kind = {"jpg": "jpeg"}.get(path.rsplit(".", 1)[1], path.rsplit(".", 1)[1])
+                try:
+                    data = (cfg["data_dir"] / "images" / path[5:]).read_bytes()
+                except OSError:
+                    return self.reply(404, "Not found", "text/plain")
+                return self.reply(200, data, f"image/{kind}", [("Cache-Control", "max-age=604800")])
             if path == "/local":
                 state = query.get("state", [cfg["default_state"]])[0].upper()
                 to = state if state in STATES else cfg["default_state"]

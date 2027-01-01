@@ -41,7 +41,18 @@ dd{max-width:62ch}
 .lead h2+.ledger{margin-top:1.4rem}
 .briefs li{padding:.85rem 0;border-bottom:1px solid var(--line)}
 .briefs li:first-child{padding-top:0}.briefs li:last-child{border:0}
-.briefs li>a{font-weight:600;line-height:1.35;display:block;text-wrap:pretty}
+.briefs li a{font-weight:600;line-height:1.35;display:block;text-wrap:pretty}
+.photo{margin:0}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 25%;border-radius:10px;background:var(--soft)}
+.photo figcaption{color:var(--dim);font-size:.78rem;line-height:1.4;margin-top:.4rem}
+.lead .story .photo,.single .photo{margin-top:1.4rem}
+.single .photo img{aspect-ratio:auto;max-height:34rem;width:auto;max-width:100%}
+.lead .story .tiny img{max-width:16rem}
+.story.pic{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem 1.75rem}.story.pic .photo{order:1}
+.briefs .pic{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:1rem}.briefs .pic .photo{order:1}
+.briefs .photo img{aspect-ratio:4/3;border-radius:7px}
+.sections .briefs .pic:first-child{grid-template-columns:minmax(0,1fr);gap:.8rem}
+.sections .briefs .pic:first-child .photo{order:0}.sections .briefs .pic:first-child .photo img{aspect-ratio:16/9;border-radius:10px}
 .sections{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:2.5rem clamp(1.5rem,4vw,3rem)}
 .sections h2{font-size:1.2rem;padding:.6rem 0 .5rem;border-top:3px solid var(--key);margin-bottom:.6rem}
 .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem 1rem;margin-bottom:1.75rem}
@@ -73,5 +84,5 @@ footer{border-top:1px solid var(--line);padding-block:1.5rem 3rem;color:var(--di
 footer p{max-width:46rem}footer p+p{margin-top:.5rem}footer a{color:var(--key);font-weight:600}
 @media(max-width:52rem){.lead{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:34rem){.controls{margin-left:0}.top{padding-block:1rem .8rem}main{padding-top:1.5rem}
-.row{grid-template-columns:1fr}.picker{margin-left:0;width:100%}}
+.row,.story.pic{grid-template-columns:minmax(0,1fr)}.story.pic .photo{order:0}.picker{margin-left:0;width:100%}}
 .older{font-size:1.2rem;margin:3rem 0 1.5rem;padding-top:.7rem;border-top:3px solid var(--key);max-width:56rem}
